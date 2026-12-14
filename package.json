@@ -1,0 +1,8 @@
+{
+  "name": "jungle-gym-booker",
+  "private": true,
+  "description": "Books the Port Moody Sunday Jungle Gym the moment registration opens",
+  "dependencies": {
+    "playwright": "^1.49.0"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "defaults": {
+    "label": "Jungle Gym",
+    "widgetId": "15f6af07-39c5-473e-b053-96653f77a406",
+    "classId": "5ef25c0b-c6b1-4219-92e4-138f3f76deb7",
+    "time": "08:45",
+    "weekday": 0,
+    "openHoursBefore": 25
+  },
+  "bookings": []
+}
