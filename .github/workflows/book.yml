@@ -1,0 +1,75 @@
+name: Book Jungle Gym
+
+on:
+  schedule:
+    # Every 15 min, Saturday 12:00–14:45 UTC (= 5:00–7:45am Pacific; B.C. is UTC-7 year-round).
+    # Booking opens Saturday 7:45am for the Sunday 8:45am class. The first run that wakes up
+    # within 80 minutes of that signs in early and waits for the exact moment.
+    - cron: "*/15 12-14 * * 6"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "scheduled | book-now | dry-run"
+        default: scheduled
+      booking_id:
+        description: "Booking id (for book-now / dry-run)"
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: booker
+  cancel-in-progress: false
+
+jobs:
+  book:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Anything due?
+        id: check
+        if: github.event_name == 'schedule' || inputs.mode == 'scheduled'
+        run: node book.js --check
+
+      - name: Install browser
+        if: steps.check.outputs.due == 'true' || (inputs.mode != '' && inputs.mode != 'scheduled')
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Book
+        if: steps.check.outputs.due == 'true' || (inputs.mode != '' && inputs.mode != 'scheduled')
+        env:
+          MODE: ${{ inputs.mode || 'scheduled' }}
+          BOOKING_ID: ${{ inputs.booking_id }}
+          PM_EMAIL: ${{ secrets.PM_EMAIL }}
+          PM_PASSWORD: ${{ secrets.PM_PASSWORD }}
+          PARTICIPANTS: ${{ secrets.PARTICIPANTS }}
+          ALLOW_PAYMENT: ${{ vars.ALLOW_PAYMENT }}
+        run: node book.js
+
+      - name: Save screenshots
+        if: always() && hashFiles('screenshots/*') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshots/
+          retention-days: 14
+
+      - name: Save status back to the app
+        if: always()
+        run: |
+          if [ -z "$(git status --porcelain -- status.json)" ]; then exit 0; fi
+          git config user.name "jungle-gym-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add status.json
+          git commit -m "Update booking status"
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
+          exit 1
