@@ -7,5 +7,11 @@
     "weekday": 0,
     "openHoursBefore": 25
   },
-  "bookings": []
+  "bookings": [
+    {
+      "id": "2026-12-20-j4egn",
+      "date": "2026-12-20",
+      "addedAt": "2026-12-14T17:03:04.784Z"
+    }
+  ]
 }
