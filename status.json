@@ -1,1 +1,7 @@
-{}
+{
+  "2026-12-20-j4egn": {
+    "status": "failed",
+    "note": "locator.waitFor: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator('#textBoxUsername, input[name=\"username\" i], input[type=email], input[name*=\"user\" i], input[id*=\"user\" i]').first() to be visible\n    44 × locator resolved to hidden <input value=\"\" type=\"hidden\" id=\"referralUserID\" name=\"referralUserID\"/>\n",
+    "updatedAt": "2026-12-19T16:40:18.307Z"
+  }
+}
