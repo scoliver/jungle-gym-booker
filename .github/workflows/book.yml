@@ -2,10 +2,11 @@ name: Book Jungle Gym
 
 on:
   schedule:
-    # Every 15 min, Saturday 12:00–14:45 UTC (= 5:00–7:45am Pacific; B.C. is UTC-7 year-round).
-    # Booking opens Saturday 7:45am for the Sunday 8:45am class. The first run that wakes up
-    # within 80 minutes of that signs in early and waits for the exact moment.
-    - cron: "*/15 12-14 * * 6"
+    # GitHub often starts scheduled runs late or skips them, so there are many chances:
+    # every 15 min (at odd minutes, which are less busy) from 09:07 to 14:37 UTC on Saturday
+    # (= 2:07–7:37am Pacific; B.C. is UTC-7 year-round). Booking opens Saturday 7:45am for the
+    # Sunday 8:45am class. The first run to start signs in just before 7:45 and waits for it.
+    - cron: "7,22,37,52 9-14 * * 6"
   workflow_dispatch:
     inputs:
       mode:
@@ -25,7 +26,7 @@ concurrency:
 jobs:
   book:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
 
