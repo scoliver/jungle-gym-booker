@@ -132,12 +132,22 @@ async function login(page, returnUrl) {
   await user.fill(email);
   await pass.fill(pw);
   const btn = page.locator('#btnLogin:visible, button[type=submit]:visible, input[type=submit]:visible').filter({ hasNotText: /create|reset|sign ?up/i }).first();
-  await Promise.all([page.waitForLoadState('domcontentloaded').catch(() => {}), btn.click()]);
+  await btn.click();
+  // The form posts and loads a new page; wait (up to 30 s) until we've left the sign-in page.
+  let signedIn = false;
+  for (let i = 0; i < 30 && !signedIn; i++) {
+    await sleep(1000);
+    const onSignIn = /MemberSignIn/i.test(page.url());
+    const pwVisible = await page.locator('#textBoxPassword:visible').count().catch(() => 1);
+    signedIn = !onSignIn || pwVisible === 0;
+  }
   await page.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {});
   await shot(page, 'after-login');
-  if (await page.locator('input[type=password]').first().isVisible().catch(() => false)) {
-    const t = await allText(page);
-    throw new Error('Sign-in did not work. Page says: ' + t.replace(/\s+/g, ' ').slice(0, 300));
+  if (!signedIn) {
+    const err = await page.locator('#error-message-tooltip, .field-validation-error:visible, .error-area:visible, .k-tooltip:visible, [class*="error" i]:visible')
+      .allInnerTexts().catch(() => []);
+    const msg = err.map(x => x.trim()).filter(Boolean).join(' / ');
+    throw new Error('Sign-in did not work' + (msg ? `: "${msg}"` : ' (still on the sign-in page after 30 s)') + '. Check PM_EMAIL / PM_PASSWORD.');
   }
   log('Signed in.');
 }
@@ -323,6 +333,11 @@ if (require.main === module) {
     log('ERROR:', e.message);
     const id = process.env.BOOKING_ID;
     if (id && process.env.MODE === 'book-now') setStatus(id, 'failed', e.message);
+    if (id && process.env.MODE === 'dry-run') {
+      const st = loadStatus();
+      st[id] = { ...(st[id] || {}), lastTest: `Problem: ${e.message}`, lastTestAt: new Date().toISOString() };
+      saveStatus(st);
+    }
     process.exitCode = 1;
   });
 }
