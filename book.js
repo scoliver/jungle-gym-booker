@@ -18,7 +18,7 @@ const FILE = path.join(__dirname, 'bookings.json');   // written by the phone ap
 const STATUS_FILE = path.join(__dirname, 'status.json'); // written only by this robot
 const SHOTS = path.join(__dirname, 'screenshots');
 
-const WINDOW_AHEAD_MIN = Number(process.env.WINDOW_AHEAD_MIN || 80); // start waiting up to this early
+const WINDOW_AHEAD_MIN = Number(process.env.WINDOW_AHEAD_MIN || 320); // a run that starts up to ~5 h early waits (job limit is 6 h)
 const RETRY_FOR_MIN = Number(process.env.RETRY_FOR_MIN || 15);       // keep trying this long after opening
 
 // ---------- time helpers ----------
@@ -125,12 +125,13 @@ async function login(page, returnUrl) {
   const rel = returnUrl.replace(BASE, '');
   await page.goto(`${BASE}/Contacts/MemberRegistration/MemberSignIn?returnUrl=${encodeURIComponent(rel)}`, { waitUntil: 'domcontentloaded' });
   await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
-  const user = page.locator('#textBoxUsername, input[name="username" i], input[type=email], input[name*="user" i], input[id*="user" i]').first();
-  const pass = page.locator('#textBoxPassword, input[type=password]').first();
+  // Only visible fields: the page also has hidden inputs (e.g. "referralUserID") that must be skipped.
+  const user = page.locator('#textBoxUsername:visible, input[type=email]:visible, input[name="username" i]:visible').first();
+  const pass = page.locator('#textBoxPassword:visible, input[type=password]:visible').first();
   await user.waitFor({ state: 'visible', timeout: 20000 });
   await user.fill(email);
   await pass.fill(pw);
-  const btn = page.locator('#buttonLogin, button[type=submit], input[type=submit]').filter({ hasNotText: /create/i }).first();
+  const btn = page.locator('#btnLogin:visible, button[type=submit]:visible, input[type=submit]:visible').filter({ hasNotText: /create|reset|sign ?up/i }).first();
   await Promise.all([page.waitForLoadState('domcontentloaded').catch(() => {}), btn.click()]);
   await page.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {});
   await shot(page, 'after-login');
