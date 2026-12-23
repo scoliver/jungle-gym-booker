@@ -3,7 +3,7 @@
     "status": "failed",
     "note": "locator.waitFor: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator('#textBoxUsername, input[name=\"username\" i], input[type=email], input[name*=\"user\" i], input[id*=\"user\" i]').first() to be visible\n    44 × locator resolved to hidden <input value=\"\" type=\"hidden\" id=\"referralUserID\" name=\"referralUserID\"/>\n",
     "updatedAt": "2026-12-19T16:40:18.307Z",
-    "lastTest": "Problem: Sign-in did not work: \"Your login attempt has failed. This could be caused by an incorrect username or password, or login restrictions due to time or location. Please contact your administrator for help. (Error code: InvalidPassword)\". Check PM_EMAIL / PM_PASSWORD.",
-    "lastTestAt": "2026-12-23T17:23:06.500Z"
+    "lastTest": "Problem: No booking button found. Page says:  Skip to main content City of Port Moody (604) 469-4556 Scott Oliver My Info Courses Membership Back Jungle Gym 20-Dec-2026 08:45 am - 10:00 am Registration is closed. Fees Child Recreation Membership Fee Free Program Fee $2.35 No Tax Similar Events Sun 27-Dec-2026 08:45 AM - 10:00 AM Rec.Complex - ",
+    "lastTestAt": "2026-12-23T18:19:30.338Z"
   }
 }
